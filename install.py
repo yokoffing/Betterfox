@@ -45,6 +45,20 @@ If there's any problems with the script, feel free to mention @Denperidge on Git
 re_find_version = compile(r"mozilla.org/.*?/firefox/(?P<version>[\d.]*?)/", IGNORECASE)
 re_find_overrides = r"(overrides|prefs).*\n(?P<space>\n)"
 
+# excepting flatpak version
+def _get_firefox_root_on_linux():
+    possible_root = [
+        Path.home().joinpath(".mozilla", "firefox").absolute(),
+        Path(getenv("XDG_CONFIG_HOME") or "").joinpath("mozilla", "firefox").absolute(),
+        Path.home().joinpath(".config", "mozilla", "firefox").absolute()
+    ]
+
+    for root in possible_root:
+        if Path.exists(root) and Path.is_dir(root):
+            return root
+
+    return Path()
+
 INSTALLATIONS_TO_CHECK = [
     # windows
     {
@@ -58,7 +72,7 @@ INSTALLATIONS_TO_CHECK = [
     # linux
     {
         "command": ["firefox"],
-        "root": Path.home().joinpath(".mozilla/firefox").absolute(),
+        "root": _get_firefox_root_on_linux(),
     },
     # flatpak
     {
